@@ -1,0 +1,17 @@
+version: 2
+
+sources:
+  - name: silver
+    tables:
+      - name: listings
+        meta:
+          external_location: "read_csv_auto('../exports/silver_csv/silver_listings.csv')"
+      - name: calendar
+        meta:
+          external_location: "read_csv_auto('../exports/silver_csv/silver_calendar.csv')"
+      - name: neighbourhoods
+        meta:
+          external_location: "read_csv_auto('../exports/silver_csv/silver_neighbourhoods.csv')"
+      - name: weather
+        meta:
+          external_location: "read_csv_auto('../exports/silver_csv/silver_weather_december.csv')"

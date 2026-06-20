@@ -1,0 +1,19 @@
+select
+    listing_id,
+    host_id,
+    neighbourhood,
+    parent_city,
+    latitude,
+    longitude,
+    property_type,
+    room_type,
+    accommodates,
+    bedrooms,
+    bathrooms,
+    price,
+    reviews_per_month,
+    review_scores_rating,
+    is_outlier_bedrooms,
+    is_outlier_bathrooms,
+    is_outlier_price
+from {{ source('silver', 'listings') }}

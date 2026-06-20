@@ -1,0 +1,55 @@
+version: 2
+
+models:
+  - name: dim_neighbourhoods
+    description: Cape Town neighbourhood dimension.
+    columns:
+      - name: neighbourhood_id
+        tests:
+          - not_null
+          - unique
+
+  - name: fact_listings
+    description: One row per Airbnb listing.
+    columns:
+      - name: listing_id
+        tests:
+          - not_null
+          - unique
+      - name: price
+        description: "~17.6% NULL in source data — see stg_listings.price / NOTES.md. Tested as warn, not error."
+        tests:
+          - not_null:
+              config:
+                severity: warn
+      - name: room_type
+        tests:
+          - accepted_values:
+              arguments:
+                values: ['Entire home/apt', 'Private room', 'Shared room', 'Hotel room']
+
+  - name: fact_calendar
+    description: One row per listing per calendar date.
+    columns:
+      - name: listing_id
+        tests:
+          - not_null
+      - name: date
+        tests:
+          - not_null
+
+  - name: golden_airbnb
+    description: >
+      Denormalized analytics table — listings joined to availability/weather
+      (one row per listing per available calendar date) and aggregated review
+      stats. Not unique on listing_id by design (fans out across dates).
+    columns:
+      - name: listing_id
+        tests:
+          - not_null
+      - name: price
+        description: "Inherits NULLs from fact_listings.price for delisted/inactive listings — see NOTES.md."
+        tests:
+          - not_null:
+              config:
+                severity: warn

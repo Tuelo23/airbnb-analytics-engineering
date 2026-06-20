@@ -1,0 +1,38 @@
+# Ignore Python cache
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+
+# Ignore virtual environments
+venv/
+.env/
+.venv/
+
+# Ignore Jupyter Notebook checkpoints
+.ipynb_checkpoints/
+
+# Ignore VS Code settings
+.vscode/
+
+# Ignore local Claude Code tooling config
+.claude/
+
+# Ignore system files
+.DS_Store
+Thumbs.db
+
+# Ignore SQLite databases (optional, if generated during pipeline runs)
+*.db
+*.db-journal
+*.duckdb
+
+# Ignore generated/downloaded data (large, reproducible via src/pipeline.py)
+exports/
+sql/airbnd.db
+
+# Ignore dbt artifacts
+airbnb_analytics/target/
+airbnb_analytics/dbt_packages/
+airbnb_analytics/logs/
+airbnb_analytics/.user.yml

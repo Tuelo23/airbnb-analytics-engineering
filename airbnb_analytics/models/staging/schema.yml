@@ -1,0 +1,64 @@
+version: 2
+
+models:
+  - name: stg_listings
+    description: One row per Airbnb listing, passthrough from the Silver listings CSV.
+    columns:
+      - name: listing_id
+        tests:
+          - not_null
+          - unique
+      - name: price
+        description: >
+          ~17.6% of listings (4,624 of 26,304) have a NULL price in the raw
+          Inside Airbnb scrape — not a parsing bug. These listings also show
+          ~3x lower avg reviews_per_month (0.26 vs 0.70 overall), consistent
+          with delisted/inactive listings still captured at scrape time.
+          Tested as warn, not error — see NOTES.md Step 3.
+        tests:
+          - not_null:
+              config:
+                severity: warn
+      - name: room_type
+        tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['Entire home/apt', 'Private room', 'Shared room', 'Hotel room']
+
+  - name: stg_calendar
+    description: One row per listing per calendar date.
+    columns:
+      - name: listing_id
+        tests:
+          - not_null
+      - name: date
+        tests:
+          - not_null
+
+  - name: stg_reviews
+    description: One row per review, sourced from SQLite (sql/airbnd.db) — see NOTES.md for why.
+    columns:
+      - name: review_id
+        tests:
+          - not_null
+          - unique
+      - name: listing_id
+        tests:
+          - not_null
+
+  - name: stg_neighbourhoods
+    description: Cape Town neighbourhood lookup.
+    columns:
+      - name: neighbourhood_id
+        tests:
+          - not_null
+          - unique
+
+  - name: stg_weather
+    description: Daily simulated weather for Cape Town (Open-Meteo is the live source going forward; see NOTES.md Step 1).
+    columns:
+      - name: date
+        tests:
+          - not_null
+          - unique

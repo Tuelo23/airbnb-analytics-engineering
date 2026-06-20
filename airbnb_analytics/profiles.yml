@@ -1,0 +1,13 @@
+airbnb_analytics:
+  target: dev
+  outputs:
+    dev:
+      type: duckdb
+      path: 'dev.duckdb'
+      threads: 4
+      extensions:
+        - sqlite
+      attach:
+        - path: '../sql/airbnd.db'
+          type: sqlite
+          alias: sqlite_db

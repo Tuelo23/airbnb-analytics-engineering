@@ -1,0 +1,32 @@
+name: dbt CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  dbt_build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.9'
+
+      - name: Install pipeline dependencies
+        run: pip install -r requirements.txt
+
+      - name: Install dbt dependencies
+        run: pip install -r airbnb_analytics/requirements.txt
+
+      - name: Run the medallion pipeline (Bronze -> Silver -> Golden)
+        working-directory: src
+        run: python pipeline.py
+
+      - name: dbt build (run + test)
+        working-directory: airbnb_analytics
+        run: dbt build --profiles-dir .
