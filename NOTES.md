@@ -429,6 +429,67 @@ Ran the fixed export function standalone against the existing
 
 ---
 
+## Step 4 (completed) — git init, CI workflow, hardcoded-path fix, first commit
+**Date:** 2026-06-21
+
+### What we did
+- Fixed `requirements.txt` (root) — it previously listed
+  `sqlite3==0.0.1`, which would fail `pip install` in CI: `sqlite3` is a
+  Python stdlib module, not a pip package. Replaced with the actual
+  pipeline dependencies (`pandas`, `numpy`, `requests`, `pyarrow`,
+  `tqdm`, `ipython`), pinned to versions confirmed installed in `venv/`.
+- Added `airbnb_analytics/requirements.txt` for `dbt-core` + `dbt-duckdb`.
+- Updated `.gitignore`: excluded `exports/` (541MB), `sql/airbnd.db`
+  (2.5GB), `*.duckdb`, `*.db-journal`, dbt's `target/`/`dbt_packages/`,
+  `airbnb_analytics/.user.yml` (dbt's anonymous tracking ID — not project
+  content), and `.claude/` (local tooling config).
+- **Caught before it became a CI failure:** `models/staging/sources.yml`
+  and `profiles.yml` had hardcoded absolute paths
+  (`/Users/tuelopricesetshedi/Documents/Airbnb_case_study/...`). Worked
+  locally, would have broken instantly in GitHub Actions (different
+  filesystem layout entirely). Converted both to paths relative to the
+  `airbnb_analytics/` working directory (`../exports/...`,
+  `../sql/airbnd.db`) and re-ran `dbt build` to confirm the relative
+  paths produce identical results (33 PASS / 3 WARN / 0 ERROR).
+- `git init`, then one commit covering the full dbt layer, CI workflow,
+  and pipeline fixes (Open-Meteo + Parquet export). Excluded everything
+  in `.gitignore` correctly — verified with `git add -A --dry-run`
+  before committing for real.
+- Wrote `.github/workflows/dbt_ci.yml`: checkout → install both
+  requirements files → run `pipeline.py` from `src/` → `dbt build
+  --profiles-dir .` from `airbnb_analytics/`. Triggers on `push` and
+  `pull_request`.
+
+### Verified — full CI dry-run, end to end, locally
+Rather than push and hope, simulated exactly what the workflow will do:
+1. Deleted nothing pre-emptively, just re-ran `pipeline.py` from scratch
+   (re-downloads Inside Airbnb + Open-Meteo data, rebuilds
+   `sql/airbnd.db`) — **completed with exit code 0**, no crashes,
+   including the Parquet export step that used to fail.
+2. Deleted `dev.duckdb` and re-ran `dbt build --profiles-dir .` against
+   the freshly regenerated data — **33 PASS, 3 WARN (the documented
+   price-NULL finding), 0 ERROR** — identical result to every prior run.
+
+This is the first time the full pipeline has ever run start-to-finish
+without manual intervention. Confident the GitHub Actions workflow will
+behave the same way once pushed.
+
+### Note for next session
+Git auto-detected commit identity as `Tuelo Price Setshedi
+<tuelopricesetshedi@Mac.lan>` (no global git config set). Fine for local
+commits; set `git config --global user.name` / `user.email` before
+pushing to a real GitHub remote, or commits will carry that placeholder.
+
+### Next
+- Push to a GitHub remote and watch the Actions run for real (currently
+  only verified locally).
+- Optional follow-ups once Step 4 lands: branch protection requiring the
+  CI check to pass before merge; a badge in a README; Step 5 in the
+  original plan (Airflow/Prefect orchestration) as the next skill-gap
+  closer beyond GitHub Actions.
+
+---
+
 ## Environment notes (terminal connection)
 - Project root: `/Users/tuelopricesetshedi/Documents/Airbnb_case_study`
 - Python env: `venv/` already exists in project root (Python 3.9).
